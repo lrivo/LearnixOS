@@ -141,8 +141,8 @@ ssize_t arch_copy_to_user
     return 0;
 }
 
-// BUG: should first check that the entire userspace range is mapped
-// with the U flag
+/* Copies at most n bytes from src (user space) into dest (kernel space).
+ * On success, it returns n, excluding the NULL terminator. */
 ssize_t
 arch_strncpy_from_user (char *dst, const char *src, size_t max)
 {

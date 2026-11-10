@@ -164,7 +164,10 @@ kmain (void)
   init->fds[1] = file_alloc(&tty0, &tty_ops_w);  // stdout
   struct elf64_hdr *elf = (struct elf64_hdr*)limine_module_get("/boot/init")->address;
   elf_load(elf, init->mm);
-  arch_proc_init(init, elf->e_entry, USR_STACK + PGSIZE);
+  /* build the argc/argv stack frame (argc=0 here) — the raw stack top
+   * is one-past-the-end of the mapped page and cannot be used as sp */
+  vaddr_t init_sp = copy_args((vaddr_t)USR_STACK + PGSIZE, NULL, init->mm);
+  arch_proc_init(init, elf->e_entry, init_sp);
   sched_enqueue(init);
 
   // Done, the kernel idle process will spin here forever

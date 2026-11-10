@@ -1,7 +1,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 
-int main()
+int main(int argc, char **argv)
 {
   int pid = fork();
   if (pid == 0)

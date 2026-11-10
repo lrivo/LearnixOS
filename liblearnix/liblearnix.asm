@@ -8,8 +8,8 @@ extern main
 global _start
 _start:
   xor rbp, rbp
-  xor rdi, rdi  ; ignore argc
-  xor rsi, rsi  ; ignore argv
+  mov rdi, [rsp]
+  lea rsi, [rsp + 8]
 
   ; call C code's main() function
   call main

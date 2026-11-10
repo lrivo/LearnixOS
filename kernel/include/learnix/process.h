@@ -72,6 +72,11 @@ struct process *proc_by_pid (pid_t pid);
 /* Build the initial kernel stack state for a new process */
 void arch_proc_init (struct process *p, vaddr_t user_ip, vaddr_t user_sp);
 
+/* Copy argv onto the new image's user stack (mm), returning the final
+ * userspace sp (pointing at the argc word) or 0 on failure.
+ * uargv may be NULL for an empty argument list. */
+vaddr_t copy_args (vaddr_t ustack_top, char **uargv, struct mm_desc *mm);
+
 /* Edits the kernel stack trap frame for execve. */
 void arch_proc_exec (struct process *p, vaddr_t user_ip, vaddr_t user_sp);
 

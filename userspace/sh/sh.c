@@ -49,7 +49,7 @@ parse_and_execute(const char *buf, size_t n)
   }
 }
 
-int main()
+int main(int argc, char **argv)
 {
   char buf[512];
   ssize_t n;

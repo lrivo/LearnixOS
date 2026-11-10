@@ -1,9 +1,10 @@
 #include <unistd.h>
+#include <string.h>
 
-int main()
+int main(int argc, char **argv)
 {
-  char buf[512];
-  int n = read(0, buf, 512);
-  write(1, buf, n);
+  for (int i = 1; i < argc; i++)
+    write(1, argv[i], strlen(argv[i]));
+
   return 0;
 }
