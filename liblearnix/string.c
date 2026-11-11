@@ -16,6 +16,7 @@ strcpy(char *restrict dst, const char *restrict src) {
     while (*src != '\0') {
         *tmp = *src; src++; tmp++;
     }
+    *tmp = '\0';
     return dst;
 }
 
