@@ -1,6 +1,8 @@
 #include "learnix/arch/interrupts.h"
 #include "learnix/fs.h"
 #include "learnix/process.h"
+#include "learnix/arch/types.h"
+#include "learnix/arch/memlayout.h"
 #include <learnix/cpu.h>
 #include <learnix/mm/kmalloc.h>
 #include <learnix/mm/pmm_stats.h>
@@ -94,10 +96,13 @@ sys_open(struct intr_trap_frame *tf) {
     int fd;
 
     // pathname is a userspace pointer: copy it into kernel memory first
-    if (arch_strncpy_from_user(path, (const char*)ARG0(tf), sizeof(path)) < 0) {
+    ssize_t ret = arch_strncpy_from_user(path, (const char*)ARG0(tf), sizeof(path));
+    if (ret < 0) {
         RET(tf) = -EFAULT;
         return;
     }
+    // arch_strncpy_from_user doesn't write the NUL terminator
+    path[ret] = 0x00;
 
     struct inode *inode = inode_create(path);
     kprintf("inode at %p with inum %u\n", inode, inode->inum);
@@ -230,6 +235,37 @@ sys_dup2(struct intr_trap_frame *tf) {
     // == errors ==
 ebadf:
     RET(tf) = -EBADF;
+}
+
+/* Replaces the calling process's image with the program at ARG0,
+ * passing the ARG1 argv array (NULL for no arguments). */
+void
+sys_execve (struct intr_trap_frame *tf)
+{
+  struct process *curr = arch_cpu_get()->proc;
+  char path[PATH_MAX];
+  ssize_t ret;
+
+  // copy the pathname from userspace first
+  ret = arch_strncpy_from_user(path, (const char*)ARG0(tf), sizeof(path));
+  if (ret < 0) {
+    RET (tf) = -EFAULT;
+    return;
+  }
+  path[ret] = 0x00;
+
+  vaddr_t entry, sp;
+  ret = do_exec(curr, path, (char**)ARG1(tf), &sp, &entry);
+  if (ret) {
+    RET (tf) = ret;
+    return;
+  }
+
+  /* this function modifies curr->tf in place, when sys_dispatcher
+   * returns and eventually calls kernel_exit it will land on this
+   * modified trap frame for the new process's image.
+   * It also updates the page table root (and TSS on x86_64). */
+  arch_proc_exec(curr, entry, sp);
 }
 
 void

@@ -1,10 +1,10 @@
-#include <unistd.h>
-#include <string.h>
+#include <stdio.h>
 
 int main(int argc, char **argv)
 {
-  for (int i = 1; i < argc; i++)
-    write(1, argv[i], strlen(argv[i]));
-
+  for (int i = 1; i < argc; i++) {
+    printf("%s ", argv[i]);
+  }
+  printf("\n");
   return 0;
 }
