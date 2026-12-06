@@ -13,8 +13,6 @@ written specifically to teach this exact codebase:
 - `kernel/*/README.md` — a teaching README per major subsystem
 - `todo.md` — known bugs / refactor ideas / roadmap
 
-Use the `explain-*` skills for in-depth subsystem explanations.
-
 ## Layout (TL;DR)
 | Path | What it is |
 |------|------------|
@@ -31,17 +29,8 @@ Use the `explain-*` skills for in-depth subsystem explanations.
 | `userspace/` | user programs: init, shell, echo, test, brainfuck |
 
 ## Conventions
-- Don't assume generic OS behavior; ground answers in the code and these docs
-  (this kernel deliberately differs from Linux).
+- Don't assume generic OS behavior; ground answers in the code and these docs.
 - Architecture-independent code lives under `kernel/`, arch-specific under
   `kernel/arch/amd64/`. `docs/include_rules.md` explains the header split.
 - Respect the existing teaching-doc voice: why + how, with links to code.
 - Don't add code comments unless asked (project convention).
-
-## Working On
-VMA (Virtual Memory Area) implementation (sorted singly linked list):
-- [x] basic functions (alloc, free, insert, remove, search)
-- [ ] mmap/munmap rewrite
-    - best first, less moving parts than fork/exec
-    - test demand paging (map a VMA not present, then access such memory and #PF)
-- [ ] fork/exec rewrite 

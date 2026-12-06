@@ -35,6 +35,15 @@ draw_char (unsigned char c, uint32_t x, uint32_t y)
   }
 }
 
+/* Removes the glyph at position (x,y). */
+static inline void
+clear_char (uint32_t x, uint32_t y)
+{
+  for (uint32_t gy = 0; gy < ctx.font->height; gy++)
+    for (uint32_t gx = 0; gx < ctx.font->width; gx++)
+      *fb_get_pixel(x + gx, y + gy) = ctx.bg_col;
+}
+
 static void
 console_scroll ()
 {
@@ -75,6 +84,24 @@ console_putchar (char c)
     console_scroll();
     break;
   }
+  case '\b':
+  {
+    if (ctx.cursor_x >= ctx.font->width)
+    {
+      ctx.cursor_x -= ctx.font->width;
+    }
+    else if (ctx.cursor_y >= ctx.font->height)
+    {
+      ctx.cursor_x = (ctx.width / ctx.font->width - 1) * ctx.font->width;
+      ctx.cursor_y -= ctx.font->height;
+    }
+    else
+    {
+      break;
+    }
+    clear_char (ctx.cursor_x, ctx.cursor_y);
+    break;
+  }
   case '\n':
   {
     ctx.cursor_x = 0;
@@ -107,7 +134,5 @@ void
 console_putstr (const char *s)
 {
   while (*s != 0)
-  {
     console_putchar (*s++);
-  }
 }

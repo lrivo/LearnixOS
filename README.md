@@ -4,19 +4,19 @@ LearnixOS started as my bachelor's thesis project to deep dive into operating sy
 Please read the full documentation [here](docs/README.md).
 
 ## Modularity
-Modularity means that LearnixOS supports, and includes, different implementations for the same kernel component. <br>
+Modularity means that LearnixOS supports, and includes, different implementations for the same kernel component.
 For example, the Physical Memory Manager, might be implemented with:
 - a bitmap
 - a linked list of free frames
 - a buddy allocator
 
-Existing educational resources, like xv6, will only show **one possibility** while Learnix aims to show all of them. <br>
+Existing educational resources, like xv6, will only show **one possibility** while Learnix aims to show more them, all with different algorithms and tradeoffs. <br>
 I'd argue that seeing, and most importantly **trying** more implementations, allows one to understand why modern systems use a specif one.
 
 ## LLM usage
 I am a big believer in LLMs for helping making sense of complex topics, and OsDev is certainly one. <br>
-However, for this project, I have one personal rule:
-> don't delegate important tasks to a coding agent
+However, in this project, I'm still writing most of the code myself, especially the most important kernel parts because I want to understand them. If I simply delegate a coding agent to implement those pieces I learn almost nothing. <br>
+Agent usage is mainly refactors and userspace programs I'm not really interested in writing myself.
 
 For example:
 - ❌ "Implement the SLAB allocator as a swappable kernel heap"

@@ -37,6 +37,16 @@ tty_line_discipline(struct tty_ctx *tty, char c)
     wake_up(&tty->read_q);
     return;
   }
+  // backspace
+  if (c == '\b')
+  {
+    if (tty->edit_idx > 0 && tty->edit_buf[tty->edit_idx - 1] != '\n')
+    {
+      tty->edit_idx--;
+      tty->putchar('\b');
+    }
+    return;
+  }
 
   // FIXME: screen clear
   if (c == 0x02) {
