@@ -64,6 +64,14 @@ tty_line_discipline(struct tty_ctx *tty, char c)
     {
       // FIXME: do a proc_exit() function that both sys_exit and this
       // can call to safely update state
+      for (pid_t i = 2; i < PROCS_LEN; i++) {
+        struct process *child = proc_by_pid(i);
+        if (child && child->parent == tty->foreground) {
+          child->parent = proc_by_pid(1);
+          wake_up(&child->parent->child_wq);
+        }
+      }
+
       tty->foreground->state = ZOMBIE;
       sched_dequeue(tty->foreground);
       if (tty->foreground->parent != NULL)

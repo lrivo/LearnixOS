@@ -107,8 +107,8 @@ set_fg_proc(pid_t pid) {
 }
 
 int
-sched_get_stats(struct sched_stats *stats) {
-  return (int)_do_syscall(SYS_SCHED_GET_STATS, (size_t)stats, 0, 0, 0, 0, 0);
+sched_get_stats(pid_t pid, struct sched_stats *stats) {
+  return (int)_do_syscall(SYS_SCHED_GET_STATS, (size_t)pid, (size_t)stats, 0, 0, 0, 0);
 }
 
 int

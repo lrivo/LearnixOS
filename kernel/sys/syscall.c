@@ -291,9 +291,18 @@ sys_set_fg_proc (struct intr_trap_frame *tf)
 
 void
 sys_sched_get_stats(struct intr_trap_frame *tf) {
-    struct process *p = arch_cpu_get()->proc;
-    arch_copy_to_user((void*)ARG0(tf), &p->sched_stats, sizeof(p->sched_stats));
-    RET(tf) = ticks;
+    pid_t pid = (pid_t)ARG0(tf);
+    struct process *curr = arch_cpu_get()->proc;
+    struct process *p = pid == 0 ? curr : proc_by_pid(pid);
+
+    if (p == NULL)
+        RET(tf) = -EINVAL;
+    else if (p != curr && p->parent != curr)
+        RET(tf) = -EPERM;
+    else if (arch_copy_to_user((void*)ARG1(tf), &p->sched_stats, sizeof(p->sched_stats)) < 0)
+        RET(tf) = -EFAULT;
+    else
+        RET(tf) = ticks;
 }
 
 void
