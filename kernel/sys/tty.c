@@ -59,25 +59,9 @@ tty_line_discipline(struct tty_ctx *tty, char c)
   // instead of killing it directly
   if (c == 0x03)
   {
-    // avoid killig init or the shell process
+    // avoid killing init or the shell process
     if (tty->foreground->pid > 2)
-    {
-      // FIXME: do a proc_exit() function that both sys_exit and this
-      // can call to safely update state
-      for (pid_t i = 2; i < PROCS_LEN; i++) {
-        struct process *child = proc_by_pid(i);
-        if (child && child->parent == tty->foreground) {
-          child->parent = proc_by_pid(1);
-          wake_up(&child->parent->child_wq);
-        }
-      }
-
-      tty->foreground->state = ZOMBIE;
-      sched_dequeue(tty->foreground);
-      if (tty->foreground->parent != NULL)
-        wake_up(&tty->foreground->parent->child_wq);
-      arch_cpu_get()->proc_need_resched = true;
-    }
+      do_exit(tty->foreground);
 
     // discard everything
     tty->edit_idx = 0;

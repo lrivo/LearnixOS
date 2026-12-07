@@ -37,6 +37,9 @@ sleep_on(struct wait_queue **wq)
   struct process *curr = arch_cpu_get()->proc;
   struct wait_queue w = { curr, *wq };
   
+  // update curr->wq
+  curr->wq = wq;
+
   // mark the current process as waiting
   curr->state = WAITING;
  
@@ -64,16 +67,14 @@ wake_up(struct wait_queue **wq)
     struct wait_queue *tmp = *wq;
     while (tmp)
     {
-      /* without this I had a page fault with RIP=0 when I
-       * CTR+C on a foreground process waiting on a read
-       * syscall. */
-      if (tmp->proc->state != ZOMBIE)
-      {
-        tmp->proc->sched_stats.tot_wakeups++;
-        tmp->proc->state = READY;
-        sched_enqueue(tmp->proc);
-      }
+      // do_exit() assures us that no ZOMBIE process can ever
+      // be waken up
+      struct process *p = tmp->proc;
       tmp = tmp->next;
+      p->sched_stats.tot_wakeups++;
+      p->state = READY;
+      p->wq = NULL;
+      sched_enqueue(p);
     }
   }
   

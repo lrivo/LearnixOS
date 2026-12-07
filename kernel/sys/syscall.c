@@ -269,6 +269,21 @@ sys_execve (struct intr_trap_frame *tf)
 }
 
 void
+sys_exit (struct intr_trap_frame *tf) {
+    struct process *curr = arch_cpu_get()->proc;
+
+  // can't exit idle and init processes
+  if (curr->pid <= 1)
+    kpanic("init process can't exit\n");
+  
+  // exit's main logic, requests a reschedule
+  do_exit(curr);
+
+   return;
+  // will never return here
+}
+
+void
 sys_yield (struct intr_trap_frame *tf) {
   schedule();
   RET(tf) = 0;

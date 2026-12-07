@@ -42,6 +42,11 @@ struct process
   /* needed by the wait syscall. */
   struct process* parent;
   struct wait_queue *child_wq;
+
+  /* if state == WAITING this points to the queue
+   * we're sleeping on. Needed by do_exit() to properly
+   * cleanup, otherwhise we exit and still remain in a queue. */
+  struct wait_queue **wq;
   
   /* file descriptors table for this process */
   struct file *fds[NFDS];
@@ -81,6 +86,9 @@ void arch_proc_init (struct process *p, vaddr_t user_ip, vaddr_t user_sp);
  * arch_proc_exec for a live one). */
 int do_exec (struct process *p, const char *path, char **uargv,
              vaddr_t *sp_out, vaddr_t *entry_out);
+
+void do_exit (struct process *p);
+
 
 /* Edits the kernel stack trap frame for execve. */
 void arch_proc_exec (struct process *p, vaddr_t user_ip, vaddr_t user_sp);

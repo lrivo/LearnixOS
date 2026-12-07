@@ -1,59 +1,51 @@
-#include "learnix/lib/kprintf.h"
 #include <learnix/cpu.h>
 #include <learnix/fs.h>
 #include <learnix/syscall.h>
 #include <learnix/scheduler.h>
 #include <learnix/process.h>
-#include <learnix/mm/kmalloc.h>
 #include <learnix/lib/kpanic.h>
 
-/*
- * Exit terminates the calling process immediately.
- *
- * The following must happen:
- * 1) any opened file descriptors are closed.
- * 2) any children of the process are inherited by PID 1.
- * 3) TODO: the parent of the process is sent a SIGCHLD signal
- * 4) the process becomes a ZOMBIE, and waits for his parent to reap him
- */
 void
-sys_exit (struct intr_trap_frame *tf)
-{
-  struct process *p = arch_cpu_get()->proc;
+do_exit (struct process *p) {
+  kassert_msg(p, "do_exit: p is NULL");
+  kassert_msg(p->parent, "do_exit: p has no parent");
 
-  // can't exit idle and init processes
-  if (p->pid <= 1)
-    kpanic("init process can't exit\n");
-
-  // 1) close any opened file descriptor
-  for (int i = 0; i < NFDS; i++) {
-    // skip unused file descriptors
-    if (!p->fds[i])
-      continue;
-
-    // this will actually close the underlying file if
-    // this refcount is decremented to 0
-    file_close(p->fds[i]);
+  // If p is WAITING we must unlink him from whatever
+  // wait_queue he's in
+  if (p->state == WAITING && p->wq) {
+    for (struct wait_queue **w = p->wq; *w; w = &(*w)->next)
+      if ((*w)->proc == p) { *w = (*w)->next; break; }
+    p->wq = NULL;
   }
 
-  // 2) reparent all his childrens to PID 1
+  // Close any opened file descriptors. 
+  for (int i = 0; i < NFDS; i++) {
+    if (!p->fds[i]) continue;
+    file_close(p->fds[i]);
+  }
+  
+  // TODO: the PCB should be refactored to record childrens
+  // with a linked list instead of us looping here
+  //
+  // Reparent p's childrens to init (PID 1)
   for (pid_t i = 2; i < PROCS_LEN; i++) {
     struct process *child = proc_by_pid(i);
     if (child && child->parent == p) {
-      // it's important to also wake_up init here
       child->parent = proc_by_pid(1);
       wake_up(&child->parent->child_wq);
     }
   }
 
-  // 4) become a ZOMBIE and try to wake up the parent process
+  // Remove ourselves from the runqueue if we're either
+  // READY or RUNNING
+  if (p->state != WAITING)
+    sched_dequeue(p);
+
+  // We become a ZOMBIE process and we try to wakeup
+  // our parent process if he's waiting
   p->state = ZOMBIE;
   wake_up(&p->parent->child_wq);
 
-  // remove ourselves from the runqueue
-  sched_dequeue(p);
-
-  schedule();
-
-  // will never return here
+  // Finally, request a reschedule
+  arch_cpu_get()->proc_need_resched = true;
 }
