@@ -105,8 +105,6 @@ sys_open(struct intr_trap_frame *tf) {
     path[ret] = 0x00;
 
     struct inode *inode = inode_create(path);
-    kprintf("inode at %p with inum %u\n", inode, inode->inum);
-    kprintf("file data at %p with size %lu\n", inode->data, inode->size);
     if (inode) {
         // find the lowest unused file descriptor
         proc = arch_cpu_get()->proc;
@@ -129,7 +127,7 @@ sys_open(struct intr_trap_frame *tf) {
         return;
     }
 
-    RET(tf) = -1;
+    RET(tf) = -ENOENT;
 }
 
 void

@@ -37,7 +37,9 @@ ssize_t pipe_read
 
     // read n bytes from the pipe into userspace
     // and advance the pipe's read counter
-    ssize_t r = arch_copy_to_user(buf, &pipe->buffer[pipe->nread += n], n);
+    ssize_t r = arch_copy_to_user(buf, &pipe->buffer[pipe->nread], n);
+    if (r == 0)
+        pipe->nread += n;
     return r < 0 ? r : n;
 }
 
@@ -62,10 +64,11 @@ ssize_t pipe_write
 
     // copy n bytes from userspace into the pipe
     // and advance the pipe's write counter
-    ssize_t r = arch_copy_from_user(&pipe->buffer[pipe->nwrite += n], buf, n);
+    ssize_t r = arch_copy_from_user(&pipe->buffer[pipe->nwrite], buf, n);
     if (r < 0)
         return r;
 
+    pipe->nwrite += n;
     // wake up potential readers
     wake_up(&pipe->rq);
     return n;

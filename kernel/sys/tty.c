@@ -27,6 +27,9 @@ tty_line_discipline(struct tty_ctx *tty, char c)
   // newline = a full canonical line
   if (c == '\n')
   {
+    // bound check edit_idx++ below
+    if (tty->edit_idx >= TTY_BUF_LEN)
+      return;
     tty->edit_buf[tty->edit_idx++] = '\n';
     tty->lines++;
     tty->putchar(c);	// echo to screen

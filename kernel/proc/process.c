@@ -46,10 +46,15 @@ proc_by_pid (pid_t pid)
 struct process *
 proc_create (void)
 {
+  // make sure we haven't run out of PIDs before doing anything
+  pid_t pid = get_next_pid();
+  if ((int)pid == -1)
+    return NULL;
+
   struct process *p = kzalloc (sizeof (struct process));
 
   // give the process a pid
-  p->pid = get_next_pid();
+  p->pid = pid;
   p->state = READY;
 
   // give the process a fresh kernel stack

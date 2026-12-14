@@ -117,9 +117,15 @@ arch_cpu_identify (struct cpu_info *c)
   c->va_bits_max = (eax >> 8) & 0xFF; // 15:8
 }
 
+static inline bool
+usr_range_ok (const void *addr, size_t n)
+{
+  return IS_USRADDR(addr) && n <= USR_SPLIT_LAST - (vaddr_t)addr + 1;
+}
+
 ssize_t arch_copy_from_user
 (void *dest, void *src, size_t n) {
-    if (!IS_KVADDR(dest) || !IS_USRADDR(src))
+    if (!IS_KVADDR(dest) || !usr_range_ok(src, n))
         return -EFAULT;
 
     asm volatile ("stac" ::: "cc");
@@ -131,7 +137,7 @@ ssize_t arch_copy_from_user
 
 ssize_t arch_copy_to_user
 (void *dest, void *src, size_t n) {
-    if (!IS_USRADDR(dest) || !IS_KVADDR(src))
+    if (!usr_range_ok(dest, n) || !IS_KVADDR(src))
         return -EFAULT;
 
     asm volatile ("stac" ::: "cc");
@@ -146,6 +152,13 @@ ssize_t arch_copy_to_user
 ssize_t
 arch_strncpy_from_user (char *dst, const char *src, size_t max)
 {
+    if (!IS_KVADDR(dst) || !IS_USRADDR(src))
+        return -EFAULT;
+
+    size_t left = USR_SPLIT_LAST - (vaddr_t)src + 1;
+    if (max > left)
+        max = left;
+
     /* copy byte-by-byte so we never read past the string's
      * last page in userspace */
     asm volatile ("stac" ::: "cc");

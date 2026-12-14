@@ -19,6 +19,7 @@ extern paddr_t kernel_phys_base;
 
 /* Known/constant addresses */
 #define USR_STACK 0x7ffffffdd000UL
+#define USR_SPLIT_LAST   0x00007FFFFFFFFFFFULL
 #define KERN_SPLIT_START 0xffff800000000000ULL
 
 // TODO: remember to not hardcode this when KASLR will be on
@@ -36,5 +37,5 @@ extern paddr_t kernel_phys_base;
 #define V2P(va) ((uintptr_t)(va) - (hhdm_offset))
 
 /* Address validation macros. */
-#define IS_USRADDR(va) ((uintptr_t)(va) < KERN_SPLIT_START)
+#define IS_USRADDR(va) ((uintptr_t)(va) <= USR_SPLIT_LAST)
 #define IS_KVADDR(va) ((uintptr_t)(va) >= KERN_SPLIT_START)

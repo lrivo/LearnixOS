@@ -25,17 +25,12 @@ sys_wait (struct intr_trap_frame *tf)
       if (target_pid != -1 && child->pid != (pid_t)target_pid)
           continue;
 
-      /* NOTE: I guess it's more correct that exit() does
-        this call since it will always run before this.
-        It became a bug while writing the lottery scheduler with
-        the assumption that runqueue only has running processes that
-        previously rr didn't have (but now has). */
-      sched_dequeue(child);
-
       // we've found a ZOMBIE child we can free
       proc_destroy(child);
+
       // and return his pid to the parent
       RET(tf) = i;
+
       // we can exit the wile finally
       return;
     }

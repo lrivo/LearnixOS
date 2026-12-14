@@ -2,6 +2,7 @@
 #include "learnix/arch/interrupts.h"
 #include "learnix/arch/types.h"
 #include "learnix/scheduler.h"
+#include <learnix/cpu.h>
 #include <learnix/interrupts.h>
 #include <learnix/lib/debug.h>
 #include <learnix/lib/kpanic.h>
@@ -111,11 +112,18 @@ void
 intr_dispatcher (struct intr_trap_frame *tf)
 {
   int vector_num = (int)tf->vector_num;
-
-  if (handlers[vector_num])
+  if (!handlers[vector_num]) {
+    if (tf->cs & 3) {
+      struct process *curr = arch_cpu_get()->proc;
+      kprintf("[KERN] Received exception %d from userspace\n", vector_num); 
+      do_exit(curr);
+    }
+    else
+      kpanic("IDT handler %d is not registered", vector_num);
+  } else {
+    // handler exists, just call it
     handlers[vector_num](tf);
-  else
-    kpanic ("intr_dispatcher: %d is not registered", vector_num);
+  }
 }
 
 void
